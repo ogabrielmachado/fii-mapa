@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-BUCKET = "mapafiis-v2-hml-pg-backups"
+BUCKET = "mapafiis-v2-prod-pg-backups"
 
 
 def baixar(cliente, data, arquivo):

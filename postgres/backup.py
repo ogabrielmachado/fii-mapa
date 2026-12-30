@@ -7,7 +7,7 @@ import socket
 import subprocess
 import tempfile
 
-BUCKET = "mapafiis-v2-hml-pg-backups"
+BUCKET = "mapafiis-v2-prod-pg-backups"
 LIMITE = 100_000_000
 
 
