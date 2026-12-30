@@ -1,0 +1,7 @@
+.preferenciaAds { background:white; color:#18334b; border:1px solid #cadadf; border-radius:14px; padding:16px; font:14px/1.45 system-ui,sans-serif; text-align:left; }
+.avisoAds { position:fixed; z-index:2500; left:16px; bottom:16px; width:min(420px, calc(100vw - 32px)); box-sizing:border-box; max-height:75dvh; overflow:auto; box-shadow:0 6px 28px #1233; }
+.preferenciaAds a { color:#006958; text-decoration:underline; }
+.preferenciaAds > div { display:flex; gap:10px; }
+.atlas .preferenciaAds button { flex:1; background:#006958; color:white; border:none; border-radius:8px; padding:12px; cursor:pointer; }
+.espacoPublicidade ins.adsbygoogle { min-height:90px; width:100%; margin:4px auto 0; }
+.espacoPublicidade[data-posicao="fundos"] ins.adsbygoogle { min-height:150px; }

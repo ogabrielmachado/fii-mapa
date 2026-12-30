@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /
+Allow: /ads.txt$
+
+User-agent: Mediapartners-Google
+User-agent: Google-Display-Ads-Bot
+Disallow: /api
+Disallow: /admin

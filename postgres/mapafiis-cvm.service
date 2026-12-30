@@ -1,0 +1,20 @@
+[Unit]
+Description=Atualização semanal CVM no PostgreSQL de homologação
+After=network-online.target postgresql@16-main.service
+Wants=network-online.target
+Requires=postgresql@16-main.service
+ConditionHost=mapafiis-v2-hml-postgis
+
+[Service]
+Type=oneshot
+User=ocarun
+WorkingDirectory=/opt/mapafiis/cvm
+ExecStart=/usr/bin/python3 -EsB snapshot_pg.py --agente --desde 2016
+TimeoutStartSec=30min
+Nice=10
+MemoryMax=4G
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=

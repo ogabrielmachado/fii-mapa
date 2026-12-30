@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.wrangler/
+.DS_Store
+frontend/dist-staging/
+worker/staging-configuration.d.ts

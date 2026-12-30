@@ -1,73 +1,22 @@
-# React + TypeScript + Vite
+# Interface do Mapa FIIs
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[Portal](https://mapafiis.com/) · [Arquitetura](../docs/ARCHITECTURE.md) · [Contratos da API](../docs/API.md)
 
-Currently, two official plugins are available:
+A interface usa React, TypeScript, React Router e Leaflet. A pergunta do usuário determina a entrada na pesquisa. Quem conhece a região pode abrir o mapa. Quem conhece o fundo pode começar pelo catálogo. As duas jornadas levam à mesma ficha de imóvel.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Experiência | Implementação |
+| --- | --- |
+| Exploração por endereço, tipo e fundo | [Explorar](src/Explorar.tsx), [Mapa](src/Mapa.tsx) e [agrupamentos](src/MesmoPonto.tsx) |
+| Busca por nome, código, CNPJ e segmento | [Catálogo](src/Catalogo.tsx) |
+| Carteira declarada, imóveis e histórico | [Fichas](src/Perfis.tsx) e [gráfico de informes](src/GraficoInformes.tsx) |
+| Comparação de até três fundos | [Comparar](src/Comparar.tsx) |
+| Valores investidos e itens salvos | [Minha carteira](src/MinhaCarteira.tsx) e [Favoritos](src/Favoritos.tsx) |
+| Metodologia, termos, privacidade e contato | [Páginas institucionais](src/Institucional.tsx) |
 
-## React Compiler
+## Navegação e carregamento
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Na ficha do fundo, o filtro de localização combina-se com a busca textual. O endereço da página conserva a seleção ao voltar dos detalhes. Os links canônicos omitem filtros e termos de busca. Carteira e favoritos são pessoais e ficam no armazenamento local do navegador. Limpar os dados do site pode apagá-los.
 
-## Expanding the ESLint configuration
+No celular, a lista abre antes do mapa. O [mapa sob demanda](src/MapaSobDemanda.tsx) adia o carregamento do componente. Se os mosaicos demorarem mais de oito segundos, o usuário pode recarregar o fundo e manter os marcadores.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+A [entrada da aplicação](src/main.tsx) abre a V2 em todos os modos. As consultas passam por `/api` no próprio domínio. O painel administrativo é renderizado pelo [Worker](../worker/src/admin.ts) e inclui um [mapa próprio para revisão](src/mapaRevisao.ts). Os [testes de navegador](../docs/OPERATIONS.md) cobrem os principais fluxos.

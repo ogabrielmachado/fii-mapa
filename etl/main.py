@@ -1,221 +1,136 @@
-
-import os
+"""Leitura dos informes da CVM e validação geográfica para o PostgreSQL."""
+import csv
 import io
-import math
+import os
+import re
 import time
 import zipfile
-import requests
+from collections import defaultdict
+from datetime import date
+
 import pandas as pd
-from datetime import datetime
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
+CNPJ = "CNPJ_Fundo_Classe"
+DATA = "Data_Referencia"
+VERSAO = "Versao"
+CHAVE = [CNPJ, DATA, VERSAO]
+CVM = "https://dados.cvm.gov.br/dados/FII/DOC/INF_TRIMESTRAL/DADOS"
+HTTP = requests.Session()
 
-CF_ACCOUNT_ID  = os.getenv("CF_ACCOUNT_ID")
-CF_API_TOKEN   = os.getenv("CF_API_TOKEN")
-CF_DATABASE_ID = os.getenv("CF_DATABASE_ID")
-GOOGLE_MAPS_KEY = os.getenv("GOOGLE_MAPS_KEY")
-CF_D1_URL = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/d1/database/{CF_DATABASE_ID}/query"
 
-HEADERS = {
-    "Authorization": f"Bearer {CF_API_TOKEN}",
-    "Content-Type": "application/json",
-}
+def ler_zip(content, ano):
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        def ler(tipo, campos):
+            raw = z.read(f"inf_trimestral_fii_{tipo}_{ano}.csv")
+            linhas = raw.splitlines()
+            if not linhas or any(l.count(b";") != linhas[0].count(b";") for l in linhas[1:] if l.strip()):
+                raise ValueError(f"Colunas inconsistentes em {tipo} {ano}")
+            with io.BytesIO(raw) as arquivo:
+                df = pd.read_csv(arquivo, sep=";", encoding="latin1", dtype=str,
+                                  quoting=csv.QUOTE_NONE, keep_default_na=False)
+            if str(ano) in {"2016", "2017", "2018", "2019", "2020"}:
+                aliases = {"CNPJ_Fundo": CNPJ, "Nome_Fundo": "Nome_Fundo_Classe"}
+                if any(a in df and b in df for a, b in aliases.items()):
+                    raise ValueError("Colunas de identificação ambíguas")
+                df = df.rename(columns=aliases)
+            if df.empty or not set(CHAVE + campos).issubset(df) or len(df) != sum(bool(l.strip()) for l in linhas[1:]):
+                raise ValueError(f"Esquema ou contagem inválida em {tipo}")
+            if tipo == "imovel":
+                df["Original"] = [l.decode("latin1") for l in linhas[1:] if l.strip()]
+            for col in df:
+                if col == "Original":
+                    continue
+                df[col] = df[col].str.strip()
+            df[VERSAO] = pd.to_numeric(df[VERSAO], errors="raise")
+            df[DATA] = pd.to_datetime(df[DATA], format="%Y-%m-%d").dt.strftime("%Y-%m-%d")
+            if df[CHAVE].isna().any().any() or (df[CNPJ] == "").any():
+                raise ValueError("Identificação incompleta no informe")
+            return df
+        return (ler("geral", ["Nome_Fundo_Classe"]),
+                ler("imovel", ["Nome_Imovel", "Endereco", "Area", "Classe"]))
 
-ANO_DADOS = 2025
-LOTE_IMOVEIS = 5
 
-def clean(val):
-    if val is None:
-        return None
-    if isinstance(val, float) and math.isnan(val):
-        return None
-    s = str(val).strip()
-    return None if s.lower() in ("nan", "none", "") else s
+def baixar():
+    atual = date.today().year
+    for ano in (atual - 1, atual):
+        r = HTTP.get(f"{CVM}/inf_trimestral_fii_{ano}.zip", timeout=120)
+        if ano == atual and r.status_code == 404:
+            print("Arquivo do ano corrente ainda indisponível")
+            continue
+        r.raise_for_status()
+        yield ler_zip(r.content, ano)
 
-def safe_float(val):
+
+def carteiras(arquivos):
+    gerais, imoveis = zip(*arquivos)
+    documentos = pd.concat(gerais)
+    if documentos.duplicated(CHAVE).any():
+        raise ValueError("Revisão duplicada")
+    todos = pd.concat(imoveis).merge(documentos[CHAVE], how="left", on=CHAVE, indicator=True)
+    if (todos["_merge"] != "both").any():
+        raise ValueError("Imóvel sem informe correspondente")
+    informes = documentos.sort_values(CHAVE).drop_duplicates([CNPJ, DATA], keep="last")
+    ativos = todos.drop(columns="_merge").merge(informes[CHAVE], on=CHAVE)
+    ativos["Area"] = pd.to_numeric(ativos.Area.str.replace(",", ".").replace("", None), errors="raise")
+    grupos = ativos.groupby([CNPJ, DATA])["Area"]
+    historico = informes.set_index([CNPJ, DATA])[[VERSAO]].copy()
+    historico["total"] = grupos.size().reindex(historico.index, fill_value=0)
+    historico["area"] = grupos.sum(min_count=1)
+    historico["com_area"] = grupos.count().reindex(historico.index, fill_value=0)
+    ultimos = informes.drop_duplicates(CNPJ, keep="last")
+    atuais = ativos.merge(ultimos[CHAVE], on=CHAVE)
+    if atuais.empty or (ultimos.Nome_Fundo_Classe == "").any():
+        raise ValueError("Carteira vazia ou fundo sem nome")
+    return ultimos, atuais, historico
+
+
+def valido(lat, lon):
+    return lat is not None and lon is not None and -34 <= lat <= 6 and -74 <= lon <= -28
+
+
+class CotaEsgotada(Exception):
+    pass
+
+
+def geocode(endereco, validar=None):
+    params = dict(text=endereco, filter="countrycode:br", lang="pt", format="json",
+                  limit=3, apiKey=os.environ["GEOAPIFY_API_KEY"])
+    # Uma chamada por endereço. Nunca inclua a URL com a chave nos logs.
+    time.sleep(0.25)
     try:
-        v = str(val).replace(",", ".").strip()
-        return None if v.lower() in ("nan", "none", "") else float(v)
-    except:
-        return None
-
-def d1_query(sql, params=[]):
-    clean_params = [None if isinstance(p, float) and math.isnan(p) else p for p in params]
-    res = requests.post(CF_D1_URL, headers=HEADERS, json={"sql": sql, "params": clean_params})
-    if not res.ok:
-        print(f"  ERRO HTTP {res.status_code}: {res.text[:300]}")
-        return None
-    data = res.json()
-    if not data.get("success"):
-        print(f"  ERRO D1: {data.get('errors')}")
-        return None
-    return data
-
-def geocode(endereco):
-    """Google Maps Geocoding API — muito mais preciso para endereços brasileiros."""
-    try:
-        r = requests.get(
-            "https://maps.googleapis.com/maps/api/geocode/json",
-            params={
-                "address": endereco + ", Brasil",
-                "key": GOOGLE_MAPS_KEY,
-                "region": "br",
-                "language": "pt-BR",
-            },
-            timeout=10,
-        )
-        data = r.json()
-        if data.get("status") == "OK" and data.get("results"):
-            loc = data["results"][0]["geometry"]["location"]
-            return float(loc["lat"]), float(loc["lng"])
-        else:
-            print(f"    Status: {data.get('status')}")
-    except Exception as e:
-        print(f"    Erro geocode: {e}")
+        r = HTTP.get("https://api.geoapify.com/v1/geocode/search",
+                     params=params, timeout=15, allow_redirects=False)
+        if r.status_code == 429:
+            raise CotaEsgotada
+        r.raise_for_status()
+        results = r.json()["results"]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        raise RuntimeError("Erro na Geoapify. Verifique a chave e o serviço.") from None
+    for item in results:
+        # Use apenas a fonte creditada no mapa. Não confunda rua com imóvel.
+        if (item.get("country_code") != "br"
+                or item.get("datasource", {}).get("sourcename") != "openstreetmap"
+                or item.get("result_type") not in ("building", "amenity")
+                or item.get("rank", {}).get("confidence", 0) < 0.8):
+            continue
+        lat, lon = item.get("lat"), item.get("lon")
+        if valido(lat, lon) and (validar is None or validar(item)):
+            return lat, lon
     return None, None
 
-def baixar_dados():
-    url = f"https://dados.cvm.gov.br/dados/FII/DOC/INF_TRIMESTRAL/DADOS/inf_trimestral_fii_{ANO_DADOS}.zip"
-    print(f"Baixando {url}...")
-    r = requests.get(url, timeout=120)
-    r.raise_for_status()
-    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
-        df_imoveis = pd.read_csv(z.open(f"inf_trimestral_fii_imovel_{ANO_DADOS}.csv"), sep=";", encoding="latin-1", dtype=str)
-        df_geral   = pd.read_csv(z.open(f"inf_trimestral_fii_geral_{ANO_DADOS}.csv"),  sep=";", encoding="latin-1", dtype=str)
-    print(f"Imóveis: {len(df_imoveis)} | Fundos: {len(df_geral)}")
-    return df_imoveis, df_geral
 
-def extrair_cidade_estado(endereco):
-    cidade, estado = None, None
-    try:
-        if " - " in endereco:
-            partes = endereco.rsplit(" - ", 1)
-            uf = partes[1].strip()
-            estado = uf[:2] if len(uf) >= 2 else uf
-            segmentos = partes[0].split(",")
-            if len(segmentos) >= 2:
-                cidade = segmentos[-1].strip()
-    except:
-        pass
-    return cidade, estado
+def normalizar(valor):
+    return " ".join(valor.split()).casefold()
 
-def inserir_fundos_lote(fundos_map):
-    items = [(cnpj.strip(), nome.strip()) for cnpj, nome in fundos_map.items() if cnpj]
-    total = len(items)
-    for i in range(0, total, LOTE_IMOVEIS):
-        lote = items[i:i+LOTE_IMOVEIS]
-        placeholders = ", ".join(["(?, ?, ?)" for _ in lote])
-        params = []
-        for cnpj, nome in lote:
-            params += [cnpj, nome, datetime.now().isoformat()]
-        d1_query(f"INSERT OR REPLACE INTO fundos (cnpj, nome, updated_at) VALUES {placeholders}", params)
-    print(f"  {total} fundos inseridos")
 
-def inserir_imoveis_lote(lote):
-    """Insere um lote de imóveis numa única chamada ao D1."""
-    if not lote:
-        return
-    placeholders = ", ".join(["(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)" for _ in lote])
-    params = []
-    for row in lote:
-        params += [
-            row["cnpj_fundo"], row["descricao"], row["endereco"],
-            row["cidade"], row["estado"], row["tipo"],
-            row["area_m2"], None,
-            row["lat"], row["lon"],
-            datetime.now().isoformat(),
-        ]
-    sql = f"""INSERT INTO imoveis
-        (cnpj_fundo, descricao, endereco, cidade, estado, tipo, area_m2, valor_contabil, lat, lon, updated_at)
-        VALUES {placeholders}"""
-    d1_query(sql, params)
+def chave_geo(endereco):
+    # O andar identifica a unidade, mas não altera a posição do edifício.
+    texto = normalizar(endereco)
+    texto = re.sub(r"\s*\(\d+º?\s+andar\)$", "", texto)
+    return re.sub(r"/([a-z]{2})$", r", \1", texto)
 
-def buscar_ja_inseridos():
-    res = d1_query("SELECT cnpj_fundo || '|' || descricao as chave FROM imoveis")
-    if res and res.get("result"):
-        rows = res["result"][0].get("results", [])
-        return set(r["chave"] for r in rows)
-    return set()
 
-def main():
-    df_imoveis, df_geral = baixar_dados()
-
-    fundos_map = dict(zip(
-        df_geral["CNPJ_Fundo_Classe"].str.strip(),
-        df_geral["Nome_Fundo_Classe"].str.strip()
-    ))
-
-    df_imoveis["Data_Referencia"] = pd.to_datetime(df_imoveis["Data_Referencia"], errors="coerce")
-    df_imoveis = df_imoveis.sort_values("Data_Referencia", ascending=False)
-    df_imoveis = df_imoveis.drop_duplicates(subset=["CNPJ_Fundo_Classe", "Nome_Imovel"])
-
-    print(f"Total de imóveis únicos: {len(df_imoveis)}\n")
-
-    print("Inserindo fundos...")
-    inserir_fundos_lote(fundos_map)
-
-    print("\nVerificando imóveis já inseridos...")
-    ja_inseridos = buscar_ja_inseridos()
-    print(f"  Já no banco: {len(ja_inseridos)}\n")
-
-    total = len(df_imoveis)
-    inseridos = 0
-    pulados = 0
-    sem_coords = 0
-    lote_atual = []
-
-    for i, (_, row) in enumerate(df_imoveis.iterrows()):
-        cnpj  = clean(row.get("CNPJ_Fundo_Classe"))
-        nome  = clean(row.get("Nome_Imovel"))
-        ender = clean(row.get("Endereco"))
-        tipo  = clean(row.get("Classe"))
-        area  = safe_float(row.get("Area"))
-
-        if not cnpj or not nome:
-            continue
-
-        chave = f"{cnpj}|{nome}"
-        if chave in ja_inseridos:
-            pulados += 1
-            continue
-
-        cidade, estado = extrair_cidade_estado(ender or "")
-
-        lat, lon = None, None
-        if ender:
-            print(f"[{i+1}/{total}] {nome[:50]}")
-            print(f"  {ender[:70]}")
-            lat, lon = geocode(ender)
-            if lat:
-                print(f"  ✓ {lat:.4f}, {lon:.4f}")
-            else:
-                print(f"  ✗ sem coordenadas")
-                sem_coords += 1
-
-        lote_atual.append({
-            "cnpj_fundo": cnpj, "descricao": nome,
-            "endereco": ender, "cidade": cidade, "estado": estado,
-            "tipo": tipo, "area_m2": area,
-            "lat": lat, "lon": lon,
-        })
-        inseridos += 1
-
-        # Envia lote quando cheio
-        if len(lote_atual) >= LOTE_IMOVEIS:
-            inserir_imoveis_lote(lote_atual)
-            lote_atual = []
-            print(f"  → Lote inserido no banco")
-
-        if inseridos % 100 == 0:
-            print(f"\n--- {inseridos}/{total} inseridos | {sem_coords} sem coords ---\n")
-
-    # Insere o restante
-    if lote_atual:
-        inserir_imoveis_lote(lote_atual)
-
-    print(f"\n✅ ETL concluído!")
-    print(f"   Inseridos: {inseridos} | Pulados: {pulados} | Sem coords: {sem_coords}")
-
-if __name__ == "__main__":
-    main()
+SEM_ENDERECO = {"", "-", "n/a", "não possui informação apresentada", "não informado"}

@@ -1,0 +1,53 @@
+{
+  "name": "fii-mapa-v2-staging",
+  "main": "src/staging.ts",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../frontend/dist-staging",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+    "binding": "ASSETS"
+  },
+  "compatibility_date": "2025-01-01",
+  "vpc_services": [
+    {
+      "binding": "OCI_HISTORICO",
+      "service_id": "01a2b12c-8463-7931-9ef0-fa7002b05c78"
+    }
+  ],
+  "preview_urls": false,
+  "ratelimits": [
+    {
+      "name": "POR_IP",
+      "namespace_id": "421910",
+      "simple": {
+        "limit": 300,
+        "period": 60
+      }
+    },
+    {
+      "name": "POR_SESSAO",
+      "namespace_id": "421911",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    },
+    {
+      "name": "VERIFICACOES",
+      "namespace_id": "421912",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "invocation_logs": false
+    }
+  }
+}

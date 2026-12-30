@@ -1,0 +1,19 @@
+.atlas .infoSite{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;max-width:990px;align-items:start}
+.infoSite nav{display:grid;gap:4px}
+.infoSite nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600}
+.infoSite nav a.active{background:#def6ee;color:#005d49}
+.infoSite article.bloco{padding:clamp(20px,4vw,48px);font-size:16px;line-height:1.65}
+.infoSite article p{margin-top:14px}
+.infoSite article h2{margin:28px 0 0;line-height:1.35}
+.infoSite p a{text-decoration:underline;text-underline-offset:3px}
+.atalhosInfo{display:grid;gap:10px;margin:16px 0}
+.atalhosInfo a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f3f9f7;border:1px solid #d6eae4;padding:14px 16px;border-radius:12px}
+.atlas .atalhosInfo a{color:#163348}
+.atalhosInfo span{color:#006854;font-size:14px;font-weight:650;white-space:nowrap}
+@media(max-width:840px){
+  .atlas .infoSite{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:12px}
+  .infoSite nav{display:flex;flex-wrap:wrap;justify-content:center}
+  .infoSite nav a{padding:0 9px;font-size:13px}
+  .atalhosInfo a{display:grid;gap:3px}
+  .atlas .linksInfo{gap:4px}
+}

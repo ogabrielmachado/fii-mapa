@@ -3,11 +3,12 @@
 	"version": "0.0.0",
 	"private": true,
 	"scripts": {
-		"deploy": "wrangler deploy",
-		"dev": "wrangler dev",
-		"start": "wrangler dev",
+		"deploy": "sh staging.sh --dry-run",
+		"dev": "wrangler dev --config wrangler.staging.json --local",
+		"start": "npm run dev",
 		"test": "vitest",
-		"cf-typegen": "wrangler types"
+		"cf-typegen": "wrangler types --config wrangler.staging.json worker-configuration.d.ts",
+		"pretest": "npm run cf-typegen"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "^0.12.4",
@@ -17,6 +18,7 @@
 		"wrangler": "^4.76.0"
 	},
 	"dependencies": {
-		"hono": "^4.12.8"
+		"hono": "^4.12.8",
+		"jose": "^6.3.1"
 	}
 }

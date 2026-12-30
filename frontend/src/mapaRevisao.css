@@ -1,0 +1,18 @@
+#painelMapa{margin:16px 0}
+#mapaRevisao{height:clamp(280px,45vh,450px);border-radius:12px;cursor:crosshair;isolation:isolate}
+#mapaRevisao:focus-visible{outline:3px solid #00845e}
+#mapaRevisao:after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;transform:translate(-50%,-50%);background:linear-gradient(#153752,#153752) center/2px 100% no-repeat,linear-gradient(#153752,#153752) center/100% 2px no-repeat;filter:drop-shadow(0 0 1px white);pointer-events:none;z-index:490}
+#painelMapa .row{gap:8px}
+#painelMapa button:not(#usarPonto){color:#006853;background:white;border-color:#9ebcb8}
+#painelMapa button:disabled{opacity:.5;cursor:default}
+#avisoMapa{font-weight:600;color:#006853}
+#erroMosaico{color:#853d08;background:#fff4de;padding:10px}
+#abrirMapa{margin:8px 0 16px}
+#conferencia{width:min(92%,480px);max-height:90dvh;border:0;border-radius:16px;padding:22px;color:#143548;overflow-wrap:anywhere}
+#conferencia::backdrop{background:#10203b99}
+#conferencia h2{margin-top:0}
+#conferencia p{margin:14px 0}
+#conferencia .row{align-items:stretch}
+#conferencia button{flex:1 1 125px}
+#editarPonto{background:white;color:#006853}
+#confirmarPonto[value=restaurar]{background:#854229}

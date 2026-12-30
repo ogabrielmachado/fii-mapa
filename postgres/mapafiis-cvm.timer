@@ -1,0 +1,8 @@
+[Unit]
+Description=Coleta semanal dos informes trimestrais da CVM
+[Timer]
+OnCalendar=Mon *-*-* 07:00:00 America/Sao_Paulo
+AccuracySec=1s
+Persistent=true
+[Install]
+WantedBy=timers.target
