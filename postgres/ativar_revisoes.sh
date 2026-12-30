@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 077
-[[ $EUID == 0 && $(hostname) == mapafiis-v2-hml-postgis ]]
+[[ $EUID == 0 && $(hostname) == mapafiis-v2-prod-postgis ]]
 cd /root/mapafiis-sync
 sha256sum -c SHA256SUMS
 if ! id mapafiis_sync >/dev/null 2>&1; then
@@ -17,7 +17,7 @@ if [[ ! -e $chave ]]; then
 fi
 cat >/etc/systemd/system/mapafiis-sync.service <<'UNIT'
 [Unit]
-Description=Revisões geográficas Mapa FIIs HML
+Description=Revisões geográficas Mapa FIIs PROD
 After=network-online.target postgresql@16-main.service
 Wants=network-online.target
 
@@ -35,7 +35,7 @@ CapabilityBoundingSet=
 UNIT
 cat >/etc/systemd/system/mapafiis-sync.timer <<'UNIT'
 [Unit]
-Description=Consultar revisões de homologação
+Description=Consultar revisões de produção
 [Timer]
 OnBootSec=2min
 OnUnitActiveSec=15min

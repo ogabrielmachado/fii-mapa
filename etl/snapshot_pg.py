@@ -1,4 +1,4 @@
-"""Carga transacional de homologação, sem acesso ao D1."""
+"""Carga transacional de produção, sem acesso ao D1."""
 import hashlib
 import json
 

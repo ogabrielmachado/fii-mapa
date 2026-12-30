@@ -1,12 +1,12 @@
 #!/bin/bash
 set -euo pipefail
-[[ $EUID == 0 && $(hostname) == mapafiis-v2-hml-postgis ]]
+[[ $EUID == 0 && $(hostname) == mapafiis-v2-prod-postgis ]]
 cd /root/mapafiis-backup
 sha256sum -c SHA256SUMS
 install -m 644 backup.py ensaio.sh /opt/mapafiis/
 cat >/etc/systemd/system/mapafiis-backup.service <<'UNIT'
 [Unit]
-Description=Backup verificado do Mapa FIIs HML
+Description=Backup verificado do Mapa FIIs PROD
 After=network-online.target postgresql@16-main.service
 Wants=network-online.target
 Requires=postgresql@16-main.service
@@ -25,7 +25,7 @@ UMask=0077
 UNIT
 cat >/etc/systemd/system/mapafiis-backup.timer <<'UNIT'
 [Unit]
-Description=Backup diário do Mapa FIIs HML
+Description=Backup diário do Mapa FIIs PROD
 [Timer]
 OnBootSec=5min
 OnCalendar=*-*-* 07:05:00 UTC

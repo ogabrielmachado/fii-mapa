@@ -20,7 +20,7 @@ class Disparo(unittest.TestCase):
             (pasta / "conferir_rotinas.sh").write_text(
                 f"echo FII_cota_1500={cota}\necho FII_geo_estado={estado}\necho FII_reservas={usados}")
             for nome, corpo in {
-                "hostname": "echo mapafiis-v2-hml-postgis",
+                "hostname": "echo mapafiis-v2-prod-postgis",
                 "id": "echo ocarun",
                 "touch": 'echo disparo >> chamadas',
                 "sleep": "exit 0",

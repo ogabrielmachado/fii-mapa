@@ -1,4 +1,4 @@
-"""Diagnóstico de homologação via Run Command. Requer o SDK Python oci."""
+"""Diagnóstico de produção via Run Command. Requer o SDK Python oci."""
 import argparse
 import base64
 import datetime
@@ -23,7 +23,7 @@ def preparar_ensaio(cota=False):
     return f"""#!/bin/bash
 set -eu
 umask 077
-[[ $(hostname -s) == mapafiis-v2-hml-postgis && $(id -un) == ocarun ]]
+[[ ( $(hostname -s) == mapafiis-v2-prod-postgis || $(hostname -s) == mapafiis-v2-hml-postgis ) && $(id -un) == ocarun ]]
 cd "$(mktemp -d /var/tmp/consulta.XXXXXXXX)"
 echo 'FII_fase=download'
 for nome in {' '.join(nomes)}; do
@@ -51,7 +51,7 @@ def conectar():
         raise ValueError("Região inesperada")
     compartimento = env["OCI_COMPARTMENT_OCID"]
     compute = oci.core.ComputeClient(config)
-    nome = "mapafiis-v2-hml-postgis"
+    nome = "mapafiis-v2-prod-postgis"
     instancias = compute.list_instances(compartimento, display_name=nome).data
     vm, = [i for i in instancias if i.lifecycle_state == "RUNNING" and i.display_name == nome]
     cliente = oci.compute_instance_agent.ComputeInstanceAgentClient(config)
@@ -74,9 +74,9 @@ def diagnosticar(ensaio=False, cota=False, dominio=False, backup=False, referenc
     elif dominio:
         fonte = Path(__file__).with_name("conferir_dominio.py").read_text(encoding="utf8")
         pacote = base64.b64encode(gzip.compress(fonte.encode("utf8"))).decode("ascii")
-        texto = ("#!/bin/bash\nset -euo pipefail\n[[ $(hostname -s) == mapafiis-v2-hml-postgis ]]\n"
-                 f"echo '{pacote}' | base64 -d | gzip -dc | python3 -IB -\n")
-    nome = "Ensaio cota HML" if cota else "Ensaio pontos HML" if ensaio else "Diagnostico HML"
+        texto = ("#!/bin/bash\nset -euo pipefail\n[[ ( $(hostname -s) == mapafiis-v2-prod-postgis || $(hostname -s) == mapafiis-v2-hml-postgis ) ]]\n"
+                 f"echo '{pacote}' | base64 -d | gzip -dc | python3 -IB - --lancamento\n")
+    nome = "Ensaio cota PROD" if cota else "Ensaio pontos PROD" if ensaio else "Diagnostico PROD"
     return enviar(cliente, compartimento, vm, texto, nome)
 
 

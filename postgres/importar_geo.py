@@ -1,4 +1,4 @@
-"""Carga inicial das geocodificações da homologação via stdin JSON."""
+"""Carga inicial das geocodificações da produção via stdin JSON."""
 import json
 import sys
 

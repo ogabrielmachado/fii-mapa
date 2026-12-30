@@ -1,7 +1,7 @@
 #!/bin/bash
 # Atualização local, sem ligar a unidade nem chamar a Geoapify.
 set -euo pipefail
-[[ $EUID == 0 && $(hostname -s) == mapafiis-v2-hml-postgis ]]
+[[ $EUID == 0 && $(hostname -s) == mapafiis-v2-prod-postgis ]]
 umask 077
 exec 9</var/lib/mapafiis-geo/executar
 flock -n 9 || exit 1
@@ -21,8 +21,8 @@ sed -e 's/<= 25/<= 100/' -e 's/1 a 25/1 a 100/' -e 's/default=25/default=100/' \
     -e 's/for lote in fila:/for lote in fila[:limite]:/' geo_pg.py > "$pasta/novo.py"
 sed -e 's/limite 25/limite 100/' -e 's/TimeoutStartSec=10min/TimeoutStartSec=30min/' \
     "$unidade" > "$pasta/novo.service"
-echo "6061bf6026f43cc602cc7e3de705bb29a0bc0df6e9ebe5fce05f27452165f4ea  $pasta/novo.py" | sha256sum -c -
-echo "311f56dc7dd6165417ddf6f8cb7f75aaa2f71392ddefb8566c755ea593e3980d  $pasta/novo.service" | sha256sum -c -
+echo "132fb5e6a57fcf5d0a274773e1d74f170b9a5729555f47203931a818d1320007  $pasta/novo.py" | sha256sum -c -
+echo "36a0c71cb25d8697d6bbcf7000a9ac1de09cc188c9f82d6b7824ecd43535d536  $pasta/novo.service" | sha256sum -c -
 reverter() {
     install -m 644 "$pasta/geo_pg.py" geo_pg.py
     install -m 644 "$pasta/$servico" "$unidade"

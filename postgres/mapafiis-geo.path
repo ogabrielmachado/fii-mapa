@@ -1,6 +1,6 @@
 [Unit]
 Description=Recebe disparo manual local do lote de geocodificação
-ConditionHost=mapafiis-v2-hml-postgis
+ConditionHost=mapafiis-v2-prod-postgis
 [Path]
 PathChanged=/var/lib/mapafiis-geo/executar
 [Install]

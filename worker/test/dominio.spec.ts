@@ -2,7 +2,7 @@ import {it,expect} from 'vitest'
 import staging from '../src/staging'
 
 const env={ASSETS:{fetch:async()=>new Response('site')} as unknown as Fetcher}
-it.each(['https://www.mapafiis.com','http://mapafiis.com','https://fii-mapa-v2-staging.gabrielmachado.workers.dev'])('normaliza %s sem reenviar alterações',async origin=>{
+it.each(['https://www.mapafiis.com','http://mapafiis.com','https://fii-mapa-v2-prod.ogabrielmachado.workers.dev'])('normaliza %s sem reenviar alterações',async origin=>{
   for(const path of ['/fundos?q=a%20b','/api/v1/saude','/admin','//example.org']){
     const response=await staging.request(origin+path,{},env)
     expect(response.status).toBe(307)

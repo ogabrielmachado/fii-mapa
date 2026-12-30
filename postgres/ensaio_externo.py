@@ -154,7 +154,7 @@ def ensaiar(pasta, hoje, referencia):
 
 
 def executar():
-    if socket.gethostname() != "mapafiis-v2-hml-postgis" or not os.getuid():
+    if socket.gethostname() not in ("mapafiis-v2-prod-postgis", "mapafiis-v2-hml-postgis") or not os.getuid():
         raise RuntimeError("Ambiente inesperado")
     import oci
     signer = oci.auth.signers.InstancePrincipalsSecurityTokenSigner()

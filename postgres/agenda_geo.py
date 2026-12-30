@@ -48,7 +48,7 @@ def processar(db, cidades, geo, diario, relogio=lambda: datetime.now(timezone.ut
 
 
 def executar():
-    if socket.gethostname() != "mapafiis-v2-hml-postgis" or sys.argv[1:] not in (["diario"], ["manual"]):
+    if socket.gethostname() != "mapafiis-v2-prod-postgis" or sys.argv[1:] not in (["diario"], ["manual"]):
         raise SystemExit(2)
     import geo_pg as geo
     chave = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "geoapify").read_text().strip()

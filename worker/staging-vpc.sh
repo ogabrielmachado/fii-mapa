@@ -6,7 +6,7 @@ config=$(mktemp ./wrangler.preview.XXXXXXXX.json)
 trap 'unlink "$config"' EXIT
 node - "$config" <<'JS'
 const cfg=require('./wrangler.staging.json')
-if(cfg.name!=='fii-mapa-v2-staging'||cfg.routes||cfg.route) process.exit(1)
+if(cfg.name!=='fii-mapa-v2-prod'||cfg.routes||cfg.route) process.exit(1)
 cfg.vpc_services=[{binding:"OCI_HISTORICO", service_id:"01a2b12c-8463-7931-9ef0-fa7002b05c78"}]
 require('fs').writeFileSync(process.argv[2],JSON.stringify(cfg))
 JS

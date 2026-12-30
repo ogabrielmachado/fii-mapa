@@ -1,7 +1,7 @@
 #!/bin/bash
-# Executar como administrador na HML somente para a transição 8127772 → 34161e5.
+# Executar como administrador na PROD somente para a transição 8127772 → 34161e5.
 set -euo pipefail
-[[ $EUID == 0 && $(hostname -s) == mapafiis-v2-hml-postgis ]]
+[[ $EUID == 0 && $(hostname -s) == mapafiis-v2-prod-postgis ]]
 umask 077
 origem=$(dirname "$(realpath "$0")")/../etl/enderecos.py
 exec 8</var/lib/mapafiis-geo

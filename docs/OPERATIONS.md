@@ -2,7 +2,9 @@
 
 [Arquitetura](ARCHITECTURE.md) · [Banco de dados](../postgres/README.md) · [API](API.md)
 
-O domínio [mapafiis.com](https://mapafiis.com/) recebe a aplicação V2. A configuração de entrega usa o nome `staging` e **uma publicação nesse destino afeta o domínio**. Use o script de entrega para preparar os ativos e validar os vínculos. Confirme o destino antes de qualquer mudança.
+O domínio [mapafiis.com](https://mapafiis.com/) recebe a aplicação V2. O script de entrega aponta para `fii-mapa-v2-prod` e **uma publicação nesse destino afeta o domínio**. Use o script de entrega para preparar os ativos e validar os vínculos. Confirme o destino antes de qualquer mudança.
+
+O nome de exibição da VM na Oracle é `mapafiis-v2-prod-postgis`. O [ajuste do nome local](../postgres/nome_producao.sh) é uma migração única para a máquina anterior. Execute como root fora das rotinas agendadas. O script guarda cópias dos arquivos antes de alterar o hostname, as condições do systemd e as verificações dos programas instalados. Após a migração, confira o nome novamente depois de uma reinicialização, pois a rede pode fornecer o nome via DHCP. O destino físico dos backups permanece independente do nome da VM.
 
 ## Rotinas e sinais de saúde
 
@@ -14,7 +16,7 @@ O domínio [mapafiis.com](https://mapafiis.com/) recebe a aplicação V2. A conf
 
 A frequência da coleta indica quando o portal procura arquivos. A referência de cada informe continua sendo trimestral. Uma coleta sem alterações pode terminar com sucesso sem mudar a versão publicada.
 
-Os dois horários diários dependem da instalação de [instalar_agenda.sh](../postgres/instalar_agenda.sh) na VM de homologação. O instalador requer privilégios administrativos, verifica a versão da origem e a cota, preserva uma cópia anterior e tenta reverter a atualização se a validação falhar. Execute a partir do pacote íntegro da versão, mantendo os arquivos de postgres juntos. A instalação valida os hashes locais sem baixar versões antigas do GitHub. A confirmação final é `FII_agenda_ok`.
+Os dois horários diários dependem da instalação de [instalar_agenda.sh](../postgres/instalar_agenda.sh) na VM de produção. O instalador requer privilégios administrativos, verifica a versão da origem e a cota, preserva uma cópia anterior e tenta reverter a atualização se a validação falhar. Execute a partir do pacote íntegro da versão, mantendo os arquivos de postgres juntos. A instalação valida os hashes locais sem baixar versões antigas do GitHub. A confirmação final é `FII_agenda_ok`.
 
 Confira a agenda efetiva na VM com `TZ=America/Sao_Paulo systemctl list-timers mapafiis-backup.timer mapafiis-diario.timer mapafiis-cvm.timer`. A persistência dos timers permite recuperar uma execução perdida após reiniciar. Se faltar uma previsão, verifique se a unidade existe e está ativa. Um serviço inativo entre execuções pode ter concluído normalmente.
 
@@ -29,7 +31,7 @@ No ambiente de operação com SDK da OCI e acesso autorizado, use os comandos ab
 | Verificação | Comando |
 | --- | --- |
 | Serviços, carga e contagens | `python scripts/diagnostico_oci.py` |
-| Regras HTTPS da homologação, sem usar uma sessão pessoal | `python scripts/diagnostico_oci.py --dominio` |
+| Regras HTTPS de produção, sem usar uma sessão pessoal | `python scripts/diagnostico_oci.py --dominio` |
 | Restauração isolada do objeto do dia UTC | `python scripts/diagnostico_oci.py --backup` |
 | Restauração com conferência de uma data de reservas | `python scripts/diagnostico_oci.py --backup --reservas AAAA-MM-DD TOTAL` |
 

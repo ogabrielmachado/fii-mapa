@@ -1,8 +1,8 @@
 #!/bin/bash
-# Uso único no console root de recuperação da VM de homologação.
+# Uso único no console root de recuperação da VM de produção.
 set -euo pipefail
 umask 077
-[[ $EUID == 0 && $(hostname) == mapafiis-v2-hml-postgis && $(uname -m) == aarch64 ]]
+[[ $EUID == 0 && $(hostname) == mapafiis-v2-prod-postgis && $(uname -m) == aarch64 ]]
 cd /root/mapafiis-install
 sha256sum -c <<'HASHES'
 4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947  cloudflared
@@ -16,7 +16,7 @@ for nome in mapafiis_api mapafiis_tunnel; do
     [[ $(id -u "$nome") != 0 ]]
 done
 install -d -o root -g mapafiis_tunnel -m 750 /etc/mapafiis
-read -rs -p 'Token do túnel de homologação (oculto): ' token
+read -rs -p 'Token do túnel de produção (oculto): ' token
 echo
 [[ $token =~ ^[A-Za-z0-9_+/=-]{80,}$ ]]
 printf '%s' "$token" >/etc/mapafiis/tunnel.token
@@ -39,7 +39,7 @@ for nome in api tunnel; do
     unit="/etc/systemd/system/mapafiis-$nome.service"
     cat > "$unit" <<UNIT
 [Unit]
-Description=Mapa FIIs HML $nome
+Description=Mapa FIIs PROD $nome
 After=network-online.target postgresql@16-main.service
 Wants=network-online.target
 

@@ -107,7 +107,7 @@ def validar(get=consultar, lancamento=False):
     for caminho in ("/admin", "/admin/enderecos", "/api/admin/status"):
         testar(caminho, protegido)
     rota = "/fundos?q=teste"
-    for host in ("www." + SITE, "fii-mapa-v2-staging.gabrielmachado.workers.dev"):
+    for host in ("www." + SITE, "fii-mapa-v2-prod.ogabrielmachado.workers.dev"):
         testar(rota, lambda s, h, b: s == 307 and h.get("Location") == "https://" + SITE + rota, host)
     return int(bool(falhas))
 

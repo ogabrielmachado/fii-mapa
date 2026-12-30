@@ -1,4 +1,4 @@
-"""Replica revisões de homologação em ordem, sem alterar a origem."""
+"""Replica revisões de produção em ordem, sem alterar a origem."""
 import base64
 import hashlib
 import json
@@ -25,7 +25,7 @@ def buscar(ultimo, rota=PATH):
             "openssl", "pkeyutl", "-sign", "-rawin", "-inkey", chave, "-in", f.name])
     req = urllib.request.Request(HOST + caminho, headers={
         "X-Mapa-Assinatura": base64.b64encode(assinatura).decode(),
-        "User-Agent": "MapaFIIs-HML/1"})
+        "User-Agent": "MapaFIIs-PROD/1"})
     with urllib.request.urlopen(req, timeout=15) as res:
         if res.url != HOST + caminho:
             raise ValueError("Destino inesperado")

@@ -28,4 +28,4 @@ O banco guarda os dados declarados, as versões e as revisões. A carteira pesso
 
 ## Limites entre versões
 
-A V2 usa [PostgreSQL e PostGIS](../postgres/README.md) como origem das consultas. A API usa a conexão privada com a OCI. Se a origem ficar indisponível, o portal informa a falha e permite tentar novamente. O nome técnico `staging` identifica o Worker que atende o domínio oficial.
+A V2 usa [PostgreSQL e PostGIS](../postgres/README.md) como origem das consultas. A API usa a conexão privada com a OCI. Se a origem ficar indisponível, o portal informa a falha e permite tentar novamente. O Worker `fii-mapa-v2-prod` atende o domínio oficial.

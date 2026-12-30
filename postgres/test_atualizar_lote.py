@@ -25,7 +25,7 @@ class AtualizarLote(unittest.TestCase):
             programa.write_text(anterior)
             unidade.write_text(antigo)
             for nome, corpo in {
-                "hostname": "echo mapafiis-v2-hml-postgis",
+                "hostname": "echo mapafiis-v2-prod-postgis",
                 "runuser": 'test "$*" = "-u mapafiis_geo -- /usr/bin/python3 -EsB geo_pg.py --limite 100"',
                 "systemctl": """case "$4" in
                     FragmentPath) echo "$PWD/mapafiis-geo.service" ;;

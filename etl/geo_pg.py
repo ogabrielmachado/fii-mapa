@@ -76,8 +76,8 @@ if __name__ == "__main__":
     parser.add_argument("--executar", action="store_true")
     parser.add_argument("--limite", type=int, default=100)
     args = parser.parse_args()
-    if socket.gethostname() != "mapafiis-v2-hml-postgis":
-        parser.error("Somente homologação")
+    if socket.gethostname() != "mapafiis-v2-prod-postgis":
+        parser.error("Somente produção")
     with Path(__file__).with_name("municipios.csv").open(encoding="utf-8-sig") as f:
         cidades = catalogo(f)
     if args.executar:

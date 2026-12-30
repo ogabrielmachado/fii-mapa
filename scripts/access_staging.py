@@ -1,4 +1,4 @@
-"""Provisiona somente o Access da homologação. Não envia mensagens de login."""
+"""Provisiona somente o Access da produção. Não envia mensagens de login."""
 import getpass
 import os
 import re
@@ -6,9 +6,9 @@ import re
 import requests
 
 HOST = "mapafiis.com"
-HOSTS = (HOST, "www." + HOST, "fii-mapa-v2-staging.gabrielmachado.workers.dev")
+HOSTS = (HOST, "www." + HOST, "fii-mapa-v2-prod.ogabrielmachado.workers.dev")
 PATHS = {host + path for host in HOSTS for path in ("/admin", "/api/admin")}
-NAME = "Mapa FIIs Admin Homologação"
+NAME = "Mapa FIIs Admin Produção"
 
 
 def api(path, payload=None):
@@ -41,7 +41,7 @@ def provision(email, call=api):
         "name":NAME, "type":"self_hosted", "domain":HOST+"/admin",
         "destinations":[{"type":"public","uri":uri} for uri in sorted(PATHS)],
         "allowed_idps":[otp["id"]], "session_duration":"1h", "app_launcher_visible":False,
-        "policies":[{"name":"Administrador da homologação","decision":"allow",
+        "policies":[{"name":"Administrador da produção","decision":"allow",
                      "precedence":1,"include":include}]
     })
     saved = call("apps/"+app["id"])

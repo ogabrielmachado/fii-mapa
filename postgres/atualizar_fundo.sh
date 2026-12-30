@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-[[ $EUID == 0 && $(hostname) == mapafiis-v2-hml-postgis ]]
+[[ $EUID == 0 && $(hostname) == mapafiis-v2-prod-postgis ]]
 cd /root/mapafiis-fundo
 sha256sum -c SHA256SUMS
 systemctl start postgresql@16-main

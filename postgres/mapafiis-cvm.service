@@ -1,9 +1,9 @@
 [Unit]
-Description=Atualização semanal CVM no PostgreSQL de homologação
+Description=Atualização semanal CVM no PostgreSQL de produção
 After=network-online.target postgresql@16-main.service
 Wants=network-online.target
 Requires=postgresql@16-main.service
-ConditionHost=mapafiis-v2-hml-postgis
+ConditionHost=mapafiis-v2-prod-postgis
 
 [Service]
 Type=oneshot

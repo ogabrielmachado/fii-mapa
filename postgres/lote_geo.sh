@@ -2,7 +2,7 @@
 # No diretório postgres, como ocarun. Sem argumentos, somente diagnóstico.
 set -euo pipefail
 cd "$(dirname "$0")"
-[[ $(hostname -s) == mapafiis-v2-hml-postgis && $(id -un) == ocarun ]]
+[[ $(hostname -s) == mapafiis-v2-prod-postgis && $(id -un) == ocarun ]]
 alvo=/var/lib/mapafiis-geo/executar
 [[ -f $alvo && ! -L $alvo ]]
 exec 9<"$alvo"

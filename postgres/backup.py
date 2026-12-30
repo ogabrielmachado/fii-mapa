@@ -1,4 +1,4 @@
-"""Envia apenas dumps restaurados e conferidos para o bucket privado de homologação."""
+"""Envia apenas dumps restaurados e conferidos para o bucket privado de produção."""
 import base64
 import datetime
 import hashlib
@@ -34,7 +34,7 @@ def enviar(cliente, namespace, arquivo, hoje):
 
 def executar():
     import oci
-    if socket.gethostname() != "mapafiis-v2-hml-postgis":
+    if socket.gethostname() != "mapafiis-v2-prod-postgis":
         raise RuntimeError("Host inesperado")
     identidade = oci.auth.signers.InstancePrincipalsSecurityTokenSigner()
     cliente = oci.object_storage.ObjectStorageClient({"region": "sa-saopaulo-1"}, signer=identidade)

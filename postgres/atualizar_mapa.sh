@@ -1,7 +1,7 @@
 #!/bin/bash
 # Executar de uma cópia verificada em /root, junto a leitura.py e mapa.sql.
 set -euo pipefail
-[[ $EUID == 0 && $(hostname) == mapafiis-v2-hml-postgis ]]
+[[ $EUID == 0 && $(hostname) == mapafiis-v2-prod-postgis ]]
 cd /root/mapafiis-mapa
 sha256sum -c <<'HASHES'
 f6c7f0c70e19314deb2f499af84721aee0a76baaea60989f39006cb330a0b795  leitura.py

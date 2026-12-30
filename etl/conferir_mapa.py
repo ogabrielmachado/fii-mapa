@@ -1,4 +1,4 @@
-"""Compara coordenadas de todas as páginas da API de homologação."""
+"""Compara coordenadas de todas as páginas da API de produção."""
 
 import argparse
 import json

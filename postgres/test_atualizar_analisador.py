@@ -30,7 +30,7 @@ class Instalador(unittest.TestCase):
             novo.write_bytes(b"erro" if caso == "adulterado" else (RAIZ / "etl/enderecos.py").read_bytes())
             (pasta / "instalar.sh").write_text(script.replace("/../etl/enderecos.py", "/entrada.py"))
             for nome, acao in {
-                "hostname": "echo mapafiis-v2-hml-postgis",
+                "hostname": "echo mapafiis-v2-prod-postgis",
                 "systemctl": "echo active" if caso == "ocupado" else "echo inactive",
                 "runuser": 'echo "$@" >> "$LOG"; test "$CASO" != falha',
             }.items():

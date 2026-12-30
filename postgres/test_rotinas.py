@@ -9,7 +9,7 @@ class Rotinas(unittest.TestCase):
     def executar(self, caso):
         with tempfile.TemporaryDirectory() as pasta:
             for nome, comando in {
-                "hostname": 'echo mapafiis-v2-hml-postgis',
+                "hostname": 'echo mapafiis-v2-prod-postgis',
                 "sha256sum": """
 case "$CASO:$1" in
     pontos*:*leitura.py) echo ac272cc16f0ff644dfa218137963f5be9d66937149f1084f588ec430e02e35cb ;;

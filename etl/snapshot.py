@@ -1,4 +1,4 @@
-"""Carga aditiva de homologação. A publicação troca apenas o ponteiro ativo."""
+"""Carga aditiva de produção. A publicação troca apenas o ponteiro ativo."""
 import csv
 import hashlib
 import io

@@ -9,7 +9,7 @@ import { Hono } from 'hono'
 const staging = new Hono<{ Variables: {actor:string, nonce:string, mapa?:boolean}, Bindings: Protecao & { ASSETS?:Fetcher, OCI_HISTORICO?:Fetcher, REVISAO_PKCS8?:string, ADMIN_ACCESS?:string } }>()
 staging.use('*', async (c, next) => {
   const url=new URL(c.req.url)
-  if(url.hostname==='www.mapafiis.com' || url.hostname==='fii-mapa-v2-staging.gabrielmachado.workers.dev' ||
+  if(url.hostname==='www.mapafiis.com' || url.hostname.endsWith('.workers.dev') ||
      (url.hostname==='mapafiis.com' && url.protocol!=='https:')){
     // Nunca encaminhar um formulário assinado ou credenciais entre origens.
     if(!['GET','HEAD'].includes(c.req.method))return c.text('Reabra a ficha em https://mapafiis.com antes de enviar.',403)

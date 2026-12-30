@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-[[ $EUID == 0 && $(hostname) == mapafiis-v2-hml-postgis ]]
+[[ $EUID == 0 && $(hostname) == mapafiis-v2-prod-postgis ]]
 cd /root/mapafiis-geo
 sha256sum -c SHA256SUMS
 systemctl start postgresql@16-main
@@ -28,7 +28,7 @@ if [[ ! -e /var/lib/mapafiis-geo/executar ]]; then
 fi
 systemctl daemon-reload
 if [[ ! -s /etc/mapafiis/geoapify ]]; then
-  read -rs -p 'Chave da Geoapify de homologação (oculta): ' chave
+  read -rs -p 'Chave da Geoapify de produção (oculta): ' chave
   echo
   [[ $chave =~ ^[a-zA-Z0-9_-]{16,128}$ ]]
   (umask 077; printf '%s' "$chave" > /etc/mapafiis/geoapify)

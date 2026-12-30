@@ -1,6 +1,6 @@
 [Unit]
-Description=Lote manual de geocodificação de homologação
-ConditionHost=mapafiis-v2-hml-postgis
+Description=Lote manual de geocodificação de produção
+ConditionHost=mapafiis-v2-prod-postgis
 After=network-online.target postgresql@16-main.service
 Requires=postgresql@16-main.service
 [Service]

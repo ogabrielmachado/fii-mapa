@@ -1,4 +1,4 @@
-"""Origem HTTP local do histórico, acessível pelo túnel privado da homologação."""
+"""Origem HTTP local do histórico, acessível pelo túnel privado da produção."""
 import json
 from pathlib import Path
 import re

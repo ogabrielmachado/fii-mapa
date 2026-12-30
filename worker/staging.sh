@@ -8,7 +8,7 @@ case "$*" in
   *) echo "Opção inválida"; exit 2 ;;
 esac
 node -e 'const c=require("./wrangler.staging.json"), v=c.vpc_services;
-if(c.name!=="fii-mapa-v2-staging" || c.main!=="src/staging.ts" || c.routes || c.route ||
+if(c.name!=="fii-mapa-v2-prod" || c.main!=="src/staging.ts" || c.routes || c.route ||
  c.d1_databases || c.env || v?.length!==1 || v[0].binding!=="OCI_HISTORICO" ||
  v[0].service_id!=="01a2b12c-8463-7931-9ef0-fa7002b05c78") process.exit(1)'
 (cd ../frontend && npx tsc -b && npx vite build --mode staging --outDir dist-staging && node build-revisao.mjs && cp robots.staging.txt dist-staging/robots.txt)

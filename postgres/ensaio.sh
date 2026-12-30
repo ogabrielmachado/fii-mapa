@@ -1,5 +1,5 @@
 #!/bin/bash
-# Executar no servidor de homologação com permissão para criar bancos.
+# Executar no servidor de produção com permissão para criar bancos.
 set -euo pipefail
 umask 077
 export PGHOST="${1:-/var/run/postgresql}"

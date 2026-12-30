@@ -1,7 +1,7 @@
 #!/bin/sh
 # Diagnóstico local via OCI Run Command. Não inicia nem altera unidades.
 set -eu
-[ "$(hostname -s)" = mapafiis-v2-hml-postgis ] || exit 2
+case "$(hostname -s)" in mapafiis-v2-prod-postgis|mapafiis-v2-hml-postgis) ;; *) exit 2 ;; esac
 export LC_ALL=C TZ=UTC
 falha=0
 for nome in cvm backup; do
@@ -64,7 +64,7 @@ else
 fi
 api_hash=$(sha256sum /opt/mapafiis/leitura.py)
 echo "FII_api_sha256=${api_hash%% *}"
-if [ "$api_ok" = 1 ] && { [ "${api_hash%% *}" = f099a5094fd00a133d49cabccbd98145534869a6c059216e99669e8ec3a426f9 ] || [ "${api_hash%% *}" = e977895f83350d88bde0620504aad45fb942a6c81f13a076717ce0f3bb198ae6 ] || [ "${api_hash%% *}" = ac272cc16f0ff644dfa218137963f5be9d66937149f1084f588ec430e02e35cb ]; }; then
+if [ "$api_ok" = 1 ] && { [ "${api_hash%% *}" = c593ef70834acdf47136fd07e33f6d57b06421ff72b3c608a2b4b30b027944b2 ] || [ "${api_hash%% *}" = e977895f83350d88bde0620504aad45fb942a6c81f13a076717ce0f3bb198ae6 ] || [ "${api_hash%% *}" = ac272cc16f0ff644dfa218137963f5be9d66937149f1084f588ec430e02e35cb ]; }; then
     pontos=$(curl --max-time 8 -fsS -d '{"bbox":[-74,-34,-28,6]}' http://127.0.0.1:8789/pontos)
     echo "$pontos" | python3 -c '
 import json, sys

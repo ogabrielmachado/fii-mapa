@@ -18,11 +18,11 @@ def preparar(dia, base, saldo):
         raise ValueError("Commit inválido")
     texto = """#!/bin/bash
 set -euo pipefail
-[[ $(hostname -s) == mapafiis-v2-hml-postgis && $(id -un) == ocarun ]]
+[[ ( $(hostname -s) == mapafiis-v2-prod-postgis || $(hostname -s) == mapafiis-v2-hml-postgis ) && $(id -un) == ocarun ]]
 umask 077
 cd "$(mktemp -d)"
-echo "6061bf6026f43cc602cc7e3de705bb29a0bc0df6e9ebe5fce05f27452165f4ea  /opt/mapafiis/geo/geo_pg.py
-311f56dc7dd6165417ddf6f8cb7f75aaa2f71392ddefb8566c755ea593e3980d  /etc/systemd/system/mapafiis-geo.service" | sha256sum -c --quiet -
+echo "132fb5e6a57fcf5d0a274773e1d74f170b9a5729555f47203931a818d1320007  /opt/mapafiis/geo/geo_pg.py
+36a0c71cb25d8697d6bbcf7000a9ac1de09cc188c9f82d6b7824ecd43535d536  /etc/systemd/system/mapafiis-geo.service" | sha256sum -c --quiet -
 """
     for arquivo in ("conferir_rotinas.sh","lote_geo.sh","rodada_geo.sh"):
         h = hashlib.sha256((POSTGRES/arquivo).read_bytes()).hexdigest()
@@ -34,7 +34,7 @@ echo '{h}  {arquivo}' | sha256sum -c --quiet -
 
 def executar(comando):
     destino = conectar()
-    resultado = enviar(*destino, comando, "Rodada geo HML", prazo=28800)
+    resultado = enviar(*destino, comando, "Rodada geo PROD", prazo=28800)
     if resultado:
         return resultado
     # A listagem da OCI pode devolver sucesso sem a saída da rodada.
@@ -54,7 +54,7 @@ if [[ -n $inicio ]]; then
 fi
 echo 'PACOTE' | base64 -d | gzip -dc | sh | grep -E '^FII_(geo_estado|pontos_ok|reservas|cota_1500)'
 """.replace("PACOTE", pacote)
-    return enviar(*destino, verificacao, "Conferencia geo HML")
+    return enviar(*destino, verificacao, "Conferencia geo PROD")
 
 
 if __name__ == "__main__":
